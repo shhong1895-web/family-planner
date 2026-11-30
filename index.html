@@ -14,9 +14,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- Build 182 -->
-<title>Build 182 · 우리가족 플래너</title>
-<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='182';</script>
+<!-- Build 184 -->
+<title>Build 184 · 우리가족 플래너</title>
+<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='184';</script>
 
 <!-- Firebase SDK (compat version - no module needed) -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -9352,6 +9352,170 @@ function b175OpenList(){
   b169El('b169Body').innerHTML=(html||'<div class="s" style="margin:8px 2px 12px;line-height:1.5">아직 루틴이 없어요. 아침 양치, 안약 넣기처럼 매일 하는 습관을 등록해 보세요.</div>')
     +'<button type="button" class="b162-all" onclick="b175OpenEditor(null,true)">+ 새 루틴 추가</button>';
   b172Foot('list'); b169El('b169Modal').classList.add('open'); b169El('b169Body').scrollTop=0;
+}
+setTimeout(function(){ try { render(); } catch(e) {} },0);
+</script>
+<style id="b184-style">
+.b162-card{background:#FFF8DE;border-color:#F0E2A6}
+.b162-row{border-bottom-color:#F2E6B8}
+.b184-chip{display:inline-block;padding:4px 12px;border-radius:14px;background:#FFF0B8;color:#7A5B00;font-size:12.5px;font-weight:700;margin:0 0 6px}
+.b184-chip.r{background:#E3EFE8;color:#2F5A45}
+.b184-kv{display:flex;gap:14px;padding:10px 2px;border-bottom:1px solid #EFE9DA;font-size:14.5px;line-height:1.5}
+.b184-kv span{flex:0 0 76px;color:var(--sub)}
+.b184-kv b{flex:1;min-width:0;font-weight:600;word-break:break-word}
+.b184-tip{margin:16px 0 6px;padding:14px 16px;border-radius:14px;background:#FFF8DE;border:1px solid #F0E2A6;font-size:14.5px;line-height:1.65}
+.b184-tip small{display:block;color:#8A6D00;font-weight:700;font-size:12.5px;margin-bottom:4px}
+#b169Modal.b184d .m-save{order:1;flex:1}
+#b169Modal.b184d .m-del{order:2;flex:1}
+#b169Modal.b184d .m-cancel{order:3;flex:1}
+</style>
+<script id="build184-ui">
+/* Build 184: 오늘 할 일 박스 색 · 할 일/루틴 상세 보기(수정·삭제·닫기) · 공부 팁과 한마디 */
+var B184={
+  eng:['소리 내어 읽으며 외우면 눈과 입과 귀를 함께 써서 훨씬 오래 기억돼요.','단어는 한 번에 많이 보기보다 짧게 여러 번 보는 게 더 잘 외워져요. 자기 전과 다음 날 아침에 한 번씩 다시 봐요.','단어를 외울 때 예문을 한 문장씩 같이 읽어 보세요. 쓰임새까지 함께 기억돼요.','틀린 단어에만 별표를 해 두고 마지막에 별표 단어만 다시 보면 시간이 확 줄어요.','단어를 보고 뜻을 떠올린 뒤, 반대로 뜻을 보고 단어를 말해 보세요. 두 방향으로 하면 더 단단해져요.','영어는 매일 조금씩이 가장 힘이 세요. 10분이라도 거르지 않으면 한 달 뒤가 달라져요.','모르는 단어가 나와도 앞뒤 문장으로 뜻을 먼저 짐작해 보고 사전을 찾으면 더 오래 남아요.','큰 소리로 한 문장씩 따라 읽으면 발음과 문장 감각이 함께 좋아져요.'],
+  math:['풀이 과정을 쓰면서 풀면 실수가 훨씬 줄어들어요. 머릿속으로만 하지 말고 한 줄씩 적어 보세요.','문제를 풀기 전에 한 번 더 읽고, 구하는 것에 밑줄을 쳐 보세요.','답을 쓰기 전에 단위와 조건을 한 번 더 확인하면 아까운 실수를 막을 수 있어요.','틀린 문제는 지우지 말고 표시해 두었다가 며칠 뒤에 다시 풀어 보세요. 그때 맞히면 진짜 내 것이에요.','막히면 바로 답을 보지 말고 어디까지 알겠는지부터 적어 보세요. 막힌 지점이 보이면 반은 푼 거예요.','계산은 천천히 정확하게, 속도는 정확해진 뒤에 저절로 붙어요.','그림이나 표로 그려 보면 어려운 문제도 훨씬 쉽게 보여요.','푼 문제 수보다 이해하고 넘어간 문제 수가 더 중요해요.'],
+  kor:['글을 읽을 때 중심 문장에 밑줄을 치고, 읽은 뒤 한 줄로 요약해 보세요.','모르는 낱말은 표시해 두고 뜻을 찾아 내 문장으로 한 번 써 보면 오래 남아요.','소리 내어 읽으면 문장의 흐름이 잘 보이고 집중도 잘돼요.','글쓰기는 첫 문장이 어려워요. 생각나는 대로 세 줄만 먼저 써 보세요. 고치는 건 그다음이에요.','책을 읽고 가장 기억에 남는 장면을 한 줄로 적어 보세요.','맞춤법은 틀린 글자만 따로 모아 두었다가 다시 써 보면 금방 늘어요.','문제를 풀기 전에 지문을 끝까지 한 번 읽어 전체 흐름을 잡아 보세요.'],
+  sci:['문제집을 풀기 전에 개념 정리를 꼼꼼히 읽는 습관이 가장 중요해요.','왜 그런지 이유를 한 문장으로 말해 보세요. 설명할 수 있으면 이해한 거예요.','그림이나 표는 글보다 먼저 살펴보면 내용이 쉽게 들어와요.','실험이 나오면 순서와 결과를 짧게 적어 두세요. 시험에 자주 나와요.','용어는 뜻과 함께 예를 하나씩 붙여 외우면 헷갈리지 않아요.','주변에서 본 일과 연결해 보세요. 과학은 일상 속에 숨어 있어요.'],
+  soc:['문제집을 풀기 전에 개념 정리를 꼼꼼히 읽는 습관이 중요해요. 키워드에 동그라미를 쳐 보세요.','사건은 언제, 누가, 왜, 어떻게 됐는지를 한 줄로 정리하면 순서가 한눈에 들어와요.','지도를 같이 보면서 공부하면 지역 이름과 위치가 훨씬 잘 기억나요.','이야기처럼 이어서 말해 보세요. 이야기로 기억하면 쉽게 잊히지 않아요.','헷갈리는 용어는 짝을 지어 비교표로 정리해 보세요.','뉴스나 책에서 본 내용과 연결해 보면 오래 남아요.'],
+  hanja:['한자는 획순에 맞춰 손으로 직접 써 보면 모양이 눈에 쏙 들어와요.','한자를 알면 우리말 낱말의 뜻이 보여요. 아는 낱말과 연결해서 외워 보세요.','어제 외운 글자를 먼저 복습하고 새 글자를 시작하면 오래 남아요.','소리 내어 읽으면서 쓰면 더 잘 외워져요.'],
+  code:['막히면 문제를 작게 쪼개서 한 조각씩 해결해 보세요.','오류 메시지는 힌트예요. 천천히 읽어 보면 답이 숨어 있어요.','직접 바꿔 보고 실행해 보는 게 가장 빠른 공부예요.','작은 프로그램이라도 끝까지 완성해 보면 실력이 쑥 자라요.'],
+  skill:['짧게라도 매일 연습하는 것이 한꺼번에 오래 하는 것보다 효과가 커요.','어려운 부분만 따로 천천히 반복하면 금방 부드러워져요.','연습하기 전에 오늘의 작은 목표를 하나 정해 보세요.','몸을 먼저 풀고 시작하면 더 안전하고 더 잘돼요.','지난번보다 조금 나아진 점을 찾아 스스로 칭찬해 주세요.'],
+  problem:['문제집은 많이 푸는 것보다 틀린 문제를 다시 푸는 것이 실력을 올려 줘요.','푼 과정을 적어 두면 틀려도 어디서 틀렸는지 바로 찾을 수 있어요.','채점은 바로 하고, 틀린 문제는 표시해 두었다가 이틀 뒤에 다시 풀어 보세요.','풀기 전에 개념을 한 번 훑어보면 문제가 훨씬 쉽게 풀려요.','모르는 문제는 건너뛰었다가 마지막에 다시 도전해도 괜찮아요.','답이 맞았어도 왜 그런지 설명할 수 있는지 한 번 확인해 보세요.'],
+  habit:['시작이 어려울 땐 딱 5분만 해 보기로 해요. 시작하면 계속하게 돼요.','책상 위에는 필요한 것만 두고 폰은 멀리 두면 집중이 훨씬 잘돼요.','30분 공부하고 5분 쉬기. 쉬는 시간이 있어야 다음 집중도 오래가요.','공부한 내용을 누군가에게 설명하듯 입으로 말해 보세요. 말할 수 있으면 아는 거예요.','자기 전에 오늘 배운 것을 3분만 떠올려 보세요. 기억이 훨씬 오래가요.','어려운 것부터 하면 집중이 잘될 때 가장 중요한 걸 끝낼 수 있어요.','눈으로만 읽지 말고 손으로 쓰고 입으로 말하면 기억에 더 오래 남아요.','틀린 곳을 발견했다면 오늘 실력이 한 칸 늘어난 거예요.','시작하기 전에 오늘의 목표를 한 문장으로 적어 보세요.','한 번에 다 하려 하지 말고, 오늘 할 만큼만 해도 충분해요.'],
+  heart:['천 리 길도 한 걸음부터예요. 오늘 한 걸음이면 충분해요.','티끌 모아 태산이라고 해요. 오늘의 작은 노력이 쌓이고 있어요.','시작이 반이에요. 이미 반은 한 거예요.','실수해도 괜찮아요. 실수는 배우고 있다는 증거예요.','어제의 나보다 조금만 더. 그거면 정말 충분해요.','잘하지 못해도 앉아서 해 보는 것만으로 대단한 일이에요.','오늘의 나도 충분히 잘하고 있어요.','천천히 가도 괜찮아요. 멈추지만 않으면 돼요.','힘들 땐 잠깐 쉬어도 돼요. 쉬고 나면 다시 할 수 있어요.','가족이 늘 응원하고 있어요. 💛','포기하고 싶을 때 한 문제만 더 해 보세요. 그 한 문제가 오늘의 용기예요.','모르는 건 부끄러운 게 아니라 새로 배울 기회예요.','꾸준함은 재능보다 힘이 세요.','지금 하는 이 시간이 나중의 나를 도와줄 거예요.','작은 성공을 스스로 칭찬해 주세요. 잘했어요! 👏']
+};
+function b184Subject(t){
+  var s=(t.name||'')+' '+(t.workbook||'');
+  if (/과학|실험|물리|화학|생물|지구과학/.test(s)) return 'sci';
+  if (/사회|역사|지리|한국사|세계사|경제|국사/.test(s)) return 'soc';
+  if (/영어|단어|영문|영작|파닉스|리스닝|회화|english/i.test(s)) return 'eng';
+  if (/한자|급수/.test(s)) return 'hanja';
+  if (/국어|독해|독서|책|글쓰기|일기|받아쓰기|맞춤법|어휘|낱말|논술|비문학|문학/.test(s)) return 'kor';
+  if (/수학|연산|계산|도형|방정식|사고력|응용|수와|분수|구구단/.test(s)) return 'math';
+  if (/코딩|스크래치|파이썬|프로그래밍/.test(s)) return 'code';
+  if (/피아노|바이올린|악기|연주|그림|미술|운동|태권도|줄넘기|수영|축구|달리기|발레|드럼|기타/.test(s)) return 'skill';
+  if (/문제집|문제|풀이|학습/.test(s)) return 'problem';
+  return '';
+}
+function b184Jong(s){ s=String(s||''); var c=s.charCodeAt(s.length-1); return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0; }
+function b184Eun(s){ return b184Jong(s)?'은':'는'; }
+function b184Eul(s){ return b184Jong(s)?'을':'를'; }
+function b184Pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function b184Tip(t){
+  var sub=b184Subject(t), study=['school','academy','study'].indexOf(t.taskType||'')>=0||(!!sub&&sub!=='skill'), r=Math.random();
+  if (sub&&sub!=='skill'&&r<.6) return {label:'💡 공부 팁',text:b184Pick(B184[sub])};
+  if (sub==='skill'&&r<.6) return {label:'💡 연습 팁',text:b184Pick(B184.skill)};
+  if (study&&r<.8) return {label:'💡 공부 팁',text:b184Pick(B184.habit)};
+  return {label:'🌱 오늘의 한마디',text:b184Pick(B184.heart)};
+}
+function b184Kv(k,v){ return '<div class="b184-kv"><span>'+k+'</span><b>'+v+'</b></div>'; }
+function b184Min(m){ m=+m||0; return m>=60?(Math.floor(m/60)+'시간'+(m%60?' '+(m%60)+'분':'')):m+'분'; }
+function b184Repeat(t){
+  var rep=t.repeat||'none', DN=['일','월','화','수','목','금','토'], o=t.date?parseDate(t.date):null, s;
+  if (rep==='none') return '반복 안 함';
+  if (rep==='daily') s='매일';
+  else if (rep==='weekly') s='매주 '+(o?DN[o.getDay()]:'')+'요일';
+  else if (rep==='weekday') { var d=(t.repeatDays||[]).map(Number); s=d.length>=7?'매일':'매주 '+[1,2,3,4,5,6,0].filter(function(x){ return d.indexOf(x)>=0; }).map(function(x){ return DN[x]; }).join('·'); }
+  else if (rep==='monthly') s='매월 '+(o?o.getDate():'')+'일';
+  else s='반복';
+  return s+(t.repeatEnd?' · '+koDateShort(t.repeatEnd)+'까지':'');
+}
+/* ---------- 할 일 상세 ---------- */
+function b184OpenTask(id){
+  var t=state.tasks.find(function(x){ return String(x.id)===String(id); });
+  if (!t) { openModal(id); return; }
+  var ds=fmt(state.selectedDate), KIND={school:'학교 숙제',academy:'학원 숙제',study:'자율학습'}, kind=KIND[t.taskType]||'기타';
+  var done=taskDoneForDate(t,ds), pc=done&&b162Pc(t,ds), rows='';
+  if (t.taskType==='study'&&t.workbook) rows+=b184Kv('내용',esc(t.workbook+(t.workbookLevel?'('+t.workbookLevel+')':'')+(t.pageStart?' · '+t.pageStart+(t.pageEnd?'~'+t.pageEnd:'')+'쪽':'')));
+  var when=koDateShort(t.date||ds)+(t.carriedTo&&t.carriedTo!==t.date?' → '+koDateShort(t.carriedTo)+'로 이동':'');
+  rows+=b184Kv('날짜',esc(when));
+  if (t.allday) rows+=b184Kv('시간','하루 종일');
+  else if (t.time) { var p=String(t.time).split('~'); rows+=b184Kv('시간',esc(timeToLabel(p[0])+(p[1]?' ~ '+timeToLabel(p[1]):''))); }
+  else if (t.slot) rows+=b184Kv('시간대',esc(({before:'등교 전',after:'방과 후',evening:'저녁'})[t.slot]||'정해지지 않음'));
+  else rows+=b184Kv('시간','정해지지 않음');
+  rows+=b184Kv('반복',esc(b184Repeat(t)));
+  var how=[]; if (t.minutes) how.push(b184Min(t.minutes)); if (t.pageStart&&t.pageEnd&&isFinite(+t.pageEnd)&&isFinite(+t.pageStart)&&+t.pageEnd>=+t.pageStart) how.push((+t.pageEnd-+t.pageStart+1)+'쪽');
+  rows+=b184Kv('얼마나',how.length?esc(how.join(' · ')):'정해지지 않음');
+  rows+=b184Kv(esc(koDateShort(ds).replace(/ \(.\)/,''))+' 상태',done?(pc?'완료 ✓ · 부모님 확인 ★':'완료 ✓ · 확인 대기'):'아직 안 했어요');
+  if (t.desc) rows+=b184Kv('메모',esc(t.desc).replace(/\n/g,'<br>'));
+  var tip=b184Tip(t);
+  b169Ensure(); _b169={type:'tdetail',id:id,list:true};
+  b169El('b169H').textContent=t.name;
+  b169El('b169Body').innerHTML='<span class="b184-chip">'+kind+'</span>'+rows+'<div class="b184-tip"><small>'+tip.label+'</small>'+esc(tip.text)+'</div>';
+  b184Foot();
+}
+function b184Foot(){
+  var m=b169El('b169Modal'), s=m.querySelector('.m-save'), d=b169El('b169Del');
+  m.classList.add('b184d'); s.textContent='수정'; s.style.display=''; d.textContent='삭제'; d.style.display='';
+  m.classList.add('open'); b169El('b169Body').scrollTop=0;
+}
+function b184DelTask(id){
+  var t=state.tasks.find(function(x){ return String(x.id)===String(id); }); if (!t) return;
+  if (state.mode!=='parent'&&t.fromParent) { showToast('⚠️ 본인이 등록한 일정만 삭제할 수 있어요'); return; }
+  var raw=String(t.name||'').slice(0,24), nm='‘'+raw+'’', rep=t.repeat&&t.repeat!=='none';
+  var msg=rep?nm+b184Eun(raw)+' 반복 계획이에요. 삭제하면 모든 반복 날짜에서 사라지고 체크 기록도 함께 지워져요. 되돌릴 수 없어요. (특정 날짜까지만 하려면 수정에서 반복 종료일을 정해 주세요.)'
+              :nm+b184Eul(raw)+' 삭제할까요? 체크한 기록도 함께 지워지고 되돌릴 수 없어요.';
+  openConfirmSheet(msg,'🗑️','삭제할게요','아니요',function(ok){
+    if (!ok) return; b169Close(); fsDel('tasks',t.id); showToast('🗑 삭제됐어요');
+  });
+}
+function b165RowClick(id){ if (_b165NoClick) return; b184OpenTask(id); }
+/* ---------- 루틴 상세 (글귀 없음) ---------- */
+function b175Rows(list,ds,isP){
+  var key=b175Key(ds);
+  return '<div class="b175-card">'+list.map(function(r){
+    var d=!!(r.done&&r.done[key]);
+    var ck=isP?'<span class="b175-ck'+(d?' d':'')+'">'+(d?'✓':'')+'</span>':'<button class="b175-ck'+(d?' d':'')+'" aria-label="완료 체크" onclick="b175Toggle(\''+r.id+'\',\''+ds+'\')">'+(d?'✓':'')+'</button>';
+    return '<div class="b175-row'+(d?' done':'')+'"'+(isP?' onclick="b184OpenRoutine(\''+r.id+'\')"':'')+'>'+ck+'<span class="b175-nm">'+esc(r.name)+'</span></div>';
+  }).join('')+'</div>';
+}
+function b184OpenRoutine(id){
+  if (state.mode!=='parent') return;
+  var r=b182Find(id); if (!r) return;
+  var ds=fmt(state.selectedDate), key=b175Key(ds), g=B175_G.filter(function(x){ return x[0]===(r.group||'before'); })[0];
+  var st=(r.done&&r.done[key])?'완료 ✓':((r.skip&&r.skip[key])?'오늘은 건너뛰기':'아직 안 했어요');
+  var rows=b184Kv('시간대',esc(g?g[1]:''))+b184Kv('적용',esc(b175ScopeText(r)))+b184Kv(esc(koDateShort(ds).replace(/ \(.\)/,''))+' 상태',st);
+  b169Ensure(); _b169={type:'rdetail',id:id,list:true};
+  b169El('b169H').textContent=r.name;
+  b169El('b169Body').innerHTML='<span class="b184-chip r">생활 루틴</span>'+rows;
+  b184Foot();
+}
+var _b184S=b169Save;
+b169Save=function(){
+  if (_b169&&_b169.type==='tdetail') { var a=_b169.id; b169Close(); openModal(a); return; }
+  if (_b169&&_b169.type==='rdetail') { var b=_b169.id; b169Close(); b175OpenEditor(b); return; }
+  return _b184S.apply(this,arguments);
+};
+var _b184D=b169Delete;
+b169Delete=function(){
+  if (_b169&&_b169.type==='tdetail') return b184DelTask(_b169.id);
+  if (_b169&&_b169.type==='rdetail') { _b169.back=false; return b175DelRoutine(); }
+  return _b184D.apply(this,arguments);
+};
+var _b184C=b169Close;
+b169Close=function(){ var o=b169El('b169Modal'); if (o) o.classList.remove('b184d'); return _b184C.apply(this,arguments); };
+/* 루틴 삭제: 어떻게 되는지 자세히 안내 */
+function b175DelRoutine(){
+  var id=_b169.id, back=_b169.back, r=id?b182Find(id):null; if (!r) return;
+  var ds=fmt(state.selectedDate), sd=koDateShort(ds), nm='‘'+String(r.name||'').slice(0,24)+'’';
+  if (r.from&&r.from>=ds) { b182FullDel(); return; }
+  openConfirmSheet(sd+'부터 '+nm+' 루틴이 끝나요. 이 날부터는 나타나지 않고, 이전 날짜의 체크 기록은 그대로 남아요. (기록까지 모두 지우려면 수정 화면의 ‘과거 기록까지 완전히 삭제’를 눌러 주세요.)','🗓️','이 날부터 끝낼게요','아니요',function(ok){
+    if (!ok) return;
+    var key=b175Key(ds), dn=b182Split(r.done,key), sk=b182Split(r.skip,key);
+    var up=Object.assign({},r,{until:b182Prev(ds),done:dn.before,skip:sk.before}); b173Upsert(state.routines,up);
+    if (back) b175OpenList(); else b169Close(); render(); showToast('🗓 '+sd+'부터 끝났어요');
+    fsSet('routines',up.id,up).catch(b173Fail);
+  });
+}
+function b182FullDel(){
+  var id=_b169.id, back=_b169.back, r=id?b182Find(id):null; if (!id) return;
+  var nm=r?'‘'+String(r.name||'').slice(0,24)+'’':'이';
+  openConfirmSheet(nm+' 루틴을 완전히 삭제할까요? 지난 날짜의 체크 기록도 모두 사라지고 되돌릴 수 없어요.','🗑️','삭제할게요','아니요',function(ok){
+    if (!ok) return;
+    var i=state.routines.findIndex(function(x){ return String(x.id)===String(id); }); if (i>=0) state.routines.splice(i,1);
+    if (back) b175OpenList(); else b169Close(); render(); showToast('🗑 삭제됐어요');
+    fsDel('routines',id).catch(b173Fail);
+  });
 }
 setTimeout(function(){ try { render(); } catch(e) {} },0);
 </script>
