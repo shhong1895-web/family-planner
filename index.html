@@ -14,9 +14,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- Build 184 -->
-<title>Build 184 · 우리가족 플래너</title>
-<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='184';</script>
+<!-- Build 185 -->
+<title>Build 185 · 우리가족 플래너</title>
+<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='185';</script>
 
 <!-- Firebase SDK (compat version - no module needed) -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -6553,7 +6553,6 @@ function saveTask() {
     workbookLevel = document.getElementById('mWorkbookLevel').value.trim();
     pageStart = document.getElementById('mPageStart').value.trim();
     pageEnd = document.getElementById('mPageEnd').value.trim();
-    if (!pageStart && state.mode==='parent') { showToast('⚠️ 시작 페이지를 입력해주세요'); return; }
     name = workbook + (workbookLevel ? '(' + workbookLevel + ')' : '') + (pageStart ? ', ' + pageStart + (pageEnd ? '~' + pageEnd : '') + 'p' : ' 학습');
   } else {
     name = document.getElementById('mName').value.trim();
