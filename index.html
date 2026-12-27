@@ -14,9 +14,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- Build 185 -->
-<title>Build 185 · 우리가족 플래너</title>
-<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='185';</script>
+<!-- Build 186 -->
+<title>Build 186 · 우리가족 플래너</title>
+<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='186';</script>
 
 <!-- Firebase SDK (compat version - no module needed) -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -9517,6 +9517,41 @@ function b182FullDel(){
   });
 }
 setTimeout(function(){ try { render(); } catch(e) {} },0);
+</script>
+<script id="build186-ui">
+/* Build 186: 문제집 목록을 부모·자녀 기기가 함께 쓰도록 (기기별 보관 → Firestore 공용 목록) */
+function currentWorkbookList(){
+  if (isPcChildTestMode()) { var box=pcTestDataBox(); if (box.workbooks.length) return box.workbooks; }
+  return (state.workbooks&&state.workbooks.length)?state.workbooks:DEFAULT_WORKBOOKS;
+}
+function b186Save(op,name,okMsg,inp){
+  var FV=firebase.firestore.FieldValue;
+  return db.collection('meta').doc('workbooks').set({list:(op==='add'?FV.arrayUnion(name):FV.arrayRemove(name))},{merge:true})
+    .then(function(){ if (inp) inp.value=''; showToast(okMsg); })
+    .catch(function(err){ console.error('workbook save failed:',err); showToast('⚠️ 문제집 목록을 저장하지 못했어요. 네트워크를 확인해주세요'); });
+}
+function addWorkbookToList(){
+  var inp=document.getElementById('wbNewName'), name=inp.value.trim();
+  if (!name) { showToast('⚠️ 문제집 이름을 입력해주세요'); return; }
+  var list=currentWorkbookList().slice();
+  if (list.indexOf(name)>=0) { showToast('⚠️ 이미 있는 문제집이에요'); return; }
+  if (isPcChildTestMode()) {   /* PC 자녀 테스트만 이 컴퓨터에 따로 보관 */
+    list.push(name);
+    try { var box=pcTestDataBox(); box.workbooks=list; localStorage.setItem('fp_pc_test_data',JSON.stringify(box)); inp.value=''; renderWorkbookSelect(); renderWorkbookChips(); showToast('✅ 문제집이 추가됐어요'); }
+    catch(e) { showToast('⚠️ 기기에 저장하지 못했어요'); }
+    return;
+  }
+  b186Save('add',name,'✅ 추가됐어요',inp);
+}
+function removeWorkbookFromList(name){
+  if (isPcChildTestMode()) {
+    var list=currentWorkbookList().filter(function(w){ return w!==name; });
+    try { var box=pcTestDataBox(); box.workbooks=list; localStorage.setItem('fp_pc_test_data',JSON.stringify(box)); renderWorkbookSelect(); renderWorkbookChips(); showToast('🗑 삭제됐어요'); }
+    catch(e) { showToast('⚠️ 기기에서 삭제하지 못했어요'); }
+    return;
+  }
+  b186Save('remove',name,'🗑 삭제됐어요');
+}
 </script>
 </body>
 </html>
