@@ -14,9 +14,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- Build 188 -->
-<title>Build 188 · 우리가족 플래너</title>
-<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='188';</script>
+<!-- Build 189 -->
+<title>Build 189 · 우리가족 플래너</title>
+<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='189';</script>
 
 <!-- Firebase SDK (compat version - no module needed) -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -9770,6 +9770,203 @@ document.addEventListener('touchend',b188DEnd); document.addEventListener('touch
 document.addEventListener('mousedown',b188DStart); document.addEventListener('mousemove',b188DMove); document.addEventListener('mouseup',b188DEnd);
 /* 끌고 난 직후에 눌림이 열리지 않게 */
 document.addEventListener('click',function(e){ if (_b165NoClick&&e.target.closest&&e.target.closest('.b188-it')) { e.stopPropagation(); e.preventDefault(); } },true);
+setTimeout(function(){ try { render(); } catch(e) {} },0);
+</script>
+<style id="b189-style">
+.b189-tbtn{-webkit-appearance:none;appearance:none;font:inherit;color:inherit;text-align:left;box-sizing:border-box;cursor:pointer;background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:0 12px;min-height:46px;display:block}
+.b189-tbtn.empty{color:var(--sub)}
+.b170-r .b189-tbtn{margin:0}
+.b170-r .b189-tbtn.b170-t{flex:none;width:104px}
+.b172-dr .b189-tbtn{flex:1;min-width:0;height:40px;min-height:40px;border:1px solid #E6DFCF;border-radius:10px;background:#F6F3EA;font-size:13px;padding:0 3px;text-align:center}
+.b172-dr:not(.on) .b189-tbtn{opacity:.35;pointer-events:none}
+.drum-sheet-clear{margin-left:auto;margin-right:8px;padding:8px 14px;border-radius:20px;border:1px solid var(--border);background:#fff;color:var(--sub);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+</style>
+<script id="build189-ui">
+/* Build 189: ① 모든 시각 입력을 5분 단위로 ② 학원·학교 수업을 날짜 하나에만 추가(이동 후 삭제했을 때 등) */
+/* ---------- ① 5분 단위 시각 ---------- */
+MINS=['00','05','10','15','20','25','30','35','40','45','50','55'];
+function parse24(hh24){
+  var p=(hh24||'09:00').split(':'), h=parseInt(p[0])||0, m=parseInt(p[1])||0, ap=h>=12?1:0, h12=h%12; if(!h12) h12=12;
+  var hIdx=HOURS.indexOf(String(h12)); if (hIdx<0) hIdx=0;
+  var mr=Math.round(m/5)*5; if (mr>=60) mr=55;
+  var mIdx=MINS.indexOf(String(mr).padStart(2,'0')); if (mIdx<0) mIdx=0;
+  return {ap:ap,hIdx:hIdx,mIdx:mIdx};
+}
+function addMinutes(hh24,mins){
+  var p=hh24.split(':'), total=parseInt(p[0])*60+parseInt(p[1])+mins;
+  if (total<0) total=0; if (total>=24*60) total=23*60+55;
+  var h=Math.floor(total/60), m=Math.round((total%60)/5)*5; if (m>=60) { m=0; h=Math.min(h+1,23); }
+  return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+}
+/* 기기 기본 시각 입력(휠이 1분 단위)을 5분 단위 시간 선택 창으로 바꿔 줍니다 */
+var _b189T=null;
+function b189Partner(inp){
+  var id=inp.id||'', k=inp.getAttribute('data-k'), row;
+  if (k==='e'&&(row=inp.closest('.b172-dr'))) return row.querySelector('[data-k="s"]');
+  var m={'excNewEnd':'excNewStart'}; if (m[id]) return b172El(m[id]);
+  if (/T2$/.test(id)) return b172El(id.replace(/T2$/,'T1'));
+  if (/^b171E/.test(id)) return b172El(id.replace(/^b171E/,'b171S'));
+  if (id==='b174RE') return b172El('b174RS');
+  return null;
+}
+function b189Enh(root){
+  [].forEach.call((root||document).querySelectorAll('input[type=time]'),function(inp){
+    if (inp._b189) return; inp._b189=true;
+    var nat=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'), cur=inp.value||'';
+    var btn=document.createElement('button'); btn.type='button'; btn.className=(inp.className?inp.className+' ':'')+'b189-tbtn';
+    inp.type='hidden'; inp.style.display='none'; inp.parentNode.insertBefore(btn,inp); nat.set.call(inp,cur);
+    var sync=function(){ var v=nat.get.call(inp); btn.textContent=v?timeToLabel(v):'시간 선택'; btn.classList.toggle('empty',!v); };
+    Object.defineProperty(inp,'value',{configurable:true,get:function(){ return nat.get.call(inp); },set:function(v){ nat.set.call(inp,v); sync(); }});
+    sync(); btn.onclick=function(){ b189OpenTime(inp); };
+  });
+}
+function b189OpenTime(inp){
+  _b189T=inp; var v=inp.value, par=b189Partner(inp), def=v;
+  if (!def) { def=(par&&par.value)?addMinutes(par.value,60):'16:00'; }
+  drumState.native=def;
+  openDrumSheet('native','native');
+  var k=inp.getAttribute('data-k'), row=inp.closest('.b170-r'), lb=row&&row.querySelector('b');
+  var t=(k==='s')?'시작 시간':(k==='e')?'종료 시간':(lb?lb.textContent.trim()+' 시간':'시간');
+  document.getElementById('drumSheetTitle').textContent=t;
+}
+var _b189OD=openDrumSheet;
+openDrumSheet=function(prefix,context){
+  _b189OD(prefix,context);
+  var c=document.getElementById('drumSheetClear');
+  if (!c) { c=document.createElement('button'); c.id='drumSheetClear'; c.className='drum-sheet-clear'; c.textContent='비우기'; c.onclick=b189ClearTime; var d=document.getElementById('drumSheetDone'); d.parentNode.insertBefore(c,d); }
+  c.style.display=(context==='native')?'':'none';
+};
+var _b189CD=confirmDrumSheet;
+confirmDrumSheet=function(){
+  if (_dsContext!=='native'||!_b189T) return _b189CD.apply(this,arguments);
+  var inp=_b189T, val=dsTo24(); _b189T=null; inp.value=val;
+  closeDrumSheet(); inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true}));
+};
+function b189ClearTime(){
+  var inp=_b189T; _b189T=null; if (!inp) { closeDrumSheet(); return; }
+  inp.value=''; closeDrumSheet(); inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true}));
+}
+b189Enh(document);
+new MutationObserver(function(ms){ ms.forEach(function(m){ [].forEach.call(m.addedNodes,function(n){
+  if (n.nodeType!==1) return;
+  if (n.matches&&n.matches('input[type=time]')) b189Enh(n.parentNode); else if (n.querySelector&&n.querySelector('input[type=time]')) b189Enh(n);
+}); }); }).observe(document.body,{childList:true,subtree:true});
+
+/* ---------- ② 수업 1회 추가 (등록된 학원·학교 중에서 고르고, 날짜·시간을 정해 그 날만 추가) ---------- */
+var _b189SFD=schoolForDate;
+schoolForDate=function(ds){
+  var out=_b189SFD(ds);
+  state.schoolSchedule.forEach(function(s){
+    if (!isForActiveChild(s)) return; var x=(s.extras||{})[ds]; if (!x) return;
+    out.push(Object.assign({},s,{_origDate:ds,_extra:true,startTime:x.startTime,endTime:x.endTime}));
+  });
+  return out;
+};
+function b189Plus(){
+  var isP=state.mode==='parent';
+  var tiles=[['task','check','#DDEBE3','#1F5239','할 일','과제 · 자율학습 계획'],['me','user','#E4EAF3','#2A3F66','개인 일정','나의 일정']];
+  if (isP) tiles=[tiles[0],tiles[1],['fam','home','#EBDDEB','#4F2A55','가족 일정','가족 모두의 일정'],['acad','school','#F6E9C9','#5C4210','학사 일정','단원평가 · 방과후 · 행사'],['sch','clock','#E6DFCF','#262522','시간표','학교 · 학원 반복 수업'],['xcls','school','#F3E3D3','#6A3A12','수업 하루 추가','등록된 학원 · 학교 수업을 이 날만'],['routine','loop','#D8EEF0','#17525A','생활 루틴','매일 반복하는 습관']];
+  var o=document.createElement('div'); o.id='b169Plus'; o.className='b162-pop b165-menu';
+  o.onclick=function(e){ if (e.target===o) b169ClosePlus(); };
+  o.innerHTML='<div class="b169-sheet"><div class="b169-sh">무엇을 기록할까요?</div><div class="b169-grid">'+tiles.map(function(t){
+    return '<button class="b169-tile" onclick="b169Pick(\''+t[0]+'\')"><span class="b169-th"><span class="b169-bd" style="background:'+t[2]+';color:'+t[3]+'">'+b162Ico(t[1],18)+'</span><b>'+t[4]+'</b></span><span class="b169-td">'+t[5]+'</span></button>';
+  }).join('')+'</div></div>';
+  document.body.appendChild(o);
+}
+b169Plus=b189Plus;
+function b169Pick(k){ b169ClosePlus(); if (k==='task') openModal(); else if (k==='sch') b169OpenSchool(); else if (k==='xcls') b189OpenExtra(); else if (k==='routine') b175OpenEditor(); else b169OpenEvent(k); }
+function b189Days(s){ var DN=['일','월','화','수','목','금','토'], d=(s.weekdays||[]).map(Number); return [1,2,3,4,5,6,0].filter(function(x){ return d.indexOf(x)>=0; }).map(function(x){ return DN[x]; }).join('·'); }
+function b189Def(s,ds){ var p=s.perDay&&s.perDay[parseDate(ds).getDay()]; return {s:p?p.s:(s.startTime||'16:00'),e:p?p.e:(s.endTime||'17:00')}; }
+function b189OpenExtra(id,date){
+  if (state.mode!=='parent') return;
+  var edit=!!(id&&date), ds=date||fmt(state.selectedDate), today=fmt(TODAY);
+  var list=state.schoolSchedule.filter(function(s){ return isForActiveChild(s)&&!(s.repeatEnd&&s.repeatEnd<today); })
+    .sort(function(a,b){ return (a.cat===b.cat?0:(a.cat==='학원'?-1:1))||String(a.name).localeCompare(String(b.name)); });
+  if (!edit&&!list.length) { showToast('⚠️ 등록된 시간표가 없어요. 먼저 시간표를 등록해주세요'); return; }
+  var s=edit?state.schoolSchedule.find(function(x){ return String(x.id)===String(id); }):list[0]; if (!s) return;
+  var ex=edit?((s.extras||{})[ds]||{}):null, d0=edit?{s:ex.startTime,e:ex.endTime}:b189Def(s,ds);
+  b169Ensure(); _b169={type:'xcls',edit:edit,id:s.id,date:ds,touched:false};
+  function row(l,x){ return '<div class="b170-r"><b>'+l+'</b>'+x+'</div>'; }
+  var chips='', dateHtml='';
+  if (!edit) {
+    chips='<div class="m-label">어떤 수업인가요?</div>'+b169Chips('b189Sch',list.map(function(x){ return [x.id,(x.cat==='학원'?'✏️ ':'🏫 ')+esc(x.name)]; }),s.id,'b189PickSch')
+      +'<div class="s" id="b189Info" style="margin:2px 2px 10px;line-height:1.5"></div>';
+    dateHtml='<div class="m-label">날짜</div><div class="b170-dt">'+row('날짜',b174DateBtn('b189D',ds,false))+'</div>';
+  }
+  b169El('b169H').textContent=edit?s.name+' · '+koDateShort(ds):'수업 하루 추가';
+  b169El('b169Body').innerHTML=chips+dateHtml+'<div class="m-label">시간</div><div class="b170-dt">'
+    +row('시작','<input class="m-field b170-t" id="b189S" type="time" value="'+d0.s+'">')+row('종료','<input class="m-field b170-t" id="b189E" type="time" value="'+d0.e+'">')+'</div>'
+    +'<div class="s" style="margin:6px 2px 4px;line-height:1.5">'+(edit?'이 날만 추가된 수업이에요. 다른 날 수업에는 영향이 없어요.':'정해진 요일이 아닌 날, 또는 옮겼다가 지운 수업을 다시 넣을 때 써요. 고른 날짜에만 추가되고 다른 날 수업에는 영향이 없어요.')+'</div>';
+  b189Enh(b169El('b169Body'));
+  if (!edit) {
+    var dEl=b172El('b189D'); if (dEl) dEl.addEventListener('change',function(){ _b169.date=dEl.value; b189Info(); if (!_b169.touched) b189Fill(); });
+    ['b189S','b189E'].forEach(function(i){ var e=b172El(i); if (e) e.addEventListener('change',function(){ _b169.touched=true; }); });
+    b189Info();
+  }
+  b169El('b169Del').textContent='삭제'; b169El('b169Del').style.display=edit?'':'none';
+  var sv=b169El('b169Modal').querySelector('.m-save'); sv.textContent=edit?'저장':'추가'; sv.style.display='';
+  b169El('b169Modal').classList.add('open'); b169El('b169Body').scrollTop=0; b172Snap();
+}
+function b189Fill(){ var s=state.schoolSchedule.find(function(x){ return String(x.id)===String(_b169.id); }); if (!s) return; var d=b189Def(s,_b169.date); b172El('b189S').value=d.s; b172El('b189E').value=d.e; }
+function b189Info(){
+  var el=b172El('b189Info'); if (!el) return;
+  var s=state.schoolSchedule.find(function(x){ return String(x.id)===String(_b169.id); }); if (!s) { el.textContent=''; return; }
+  var hit=schoolForDate(_b169.date).find(function(x){ return String(x.id)===String(s.id); });
+  el.innerHTML='평소: '+esc(b189Days(s)||'요일 미정')+' · '+esc(prettyTime((s.startTime||'')+'~'+(s.endTime||'')))
+    +(hit?'<br><span style="color:var(--danger)">⚠️ '+esc(koDateShort(_b169.date))+'에는 이 수업이 이미 있어요'+(hit._cancelled?' (휴원으로 표시됨)':(hit._movedAway?' (다른 날로 옮겨짐)':''))+'</span>':'');
+}
+function b189PickSch(id){
+  _b169.id=id; [].forEach.call(document.querySelectorAll('#b189Sch button'),function(b){ b.classList.toggle('on',b.getAttribute('data-v')===String(id)); });
+  b189Info(); if (!_b169.touched) b189Fill(); else { /* 직접 고친 시간은 그대로 둡니다 */ }
+}
+function b189SaveExtra(){
+  var s=state.schoolSchedule.find(function(x){ return String(x.id)===String(_b169.id); }); if (!s) return;
+  var date=_b169.edit?_b169.date:(b172El('b189D')?b172El('b189D').value:''), a=b172El('b189S').value, b=b172El('b189E').value;
+  if (!date) { showToast('⚠️ 날짜를 선택해주세요'); return; }
+  if (!a||!b||b<=a) { showToast('⚠️ 시간을 확인해주세요(종료가 시작보다 늦어야 해요)'); return; }
+  if (!_b169.edit) {
+    var hit=schoolForDate(date).find(function(x){ return String(x.id)===String(s.id); });
+    if (hit) { showToast(hit._cancelled?'⚠️ 이 날은 휴원으로 표시돼 있어요. 그 수업을 눌러 \'다시 가기\'로 되돌려주세요':'⚠️ 이 날은 이미 이 수업이 있어요. 그 수업을 눌러 시간을 바꿔주세요'); return; }
+  }
+  var ex=Object.assign({},s.extras||{}); ex[date]={startTime:a,endTime:b}; s.extras=ex;
+  b169Close(); render(); showToast('➕ '+koDateShort(date)+'에 '+s.name+' 수업을 추가했어요');
+  fsUpdate('schoolSchedule',s.id,{extras:ex}).catch(b173Fail);
+}
+function b189DelExtra(id,date,after){
+  var s=state.schoolSchedule.find(function(x){ return String(x.id)===String(id); }); if (!s) return;
+  openConfirmSheet(koDateShort(date)+'에 추가한 ‘'+String(s.name).slice(0,24)+'’ 수업을 삭제할까요? 이 날 수업만 없어지고, 정해진 요일의 다른 수업과 시간표는 그대로예요.','🗑️','삭제할게요','아니요',function(ok){
+    if (!ok) return;
+    var ex=Object.assign({},s.extras||{}); delete ex[date]; s.extras=ex;
+    if (after) after(); b169Close(); render(); showToast('🗑 추가한 수업을 삭제했어요');
+    fsUpdate('schoolSchedule',id,{extras:ex}).catch(b173Fail);
+  });
+}
+var _b189S2=b169Save;
+b169Save=function(){ if (_b169&&_b169.type==='xcls') return b189SaveExtra(); return _b189S2.apply(this,arguments); };
+var _b189D2=b169Delete;
+b169Delete=function(){ if (_b169&&_b169.type==='xcls') { if (_b169.edit) b189DelExtra(_b169.id,_b169.date); return; } return _b189D2.apply(this,arguments); };
+/* 추가한 수업을 누르면: 시간 바꾸기 / 삭제 */
+var _b189BS=b174School;
+b174School=function(id,ds){
+  var cur=schoolForDate(ds).find(function(x){ return String(x.id)===String(id)&&x._extra; });
+  if (!cur) return _b189BS(id,ds);
+  var ov=document.createElement('div'); ov.id='b174Sheet'; ov.className='b162-pop b165-menu'; ov.onclick=function(e){ if (e.target===ov) b174CloseSheet(); };
+  var q=function(x){ return "'"+x+"'"; };
+  ov.innerHTML='<div class="b165-sheet"><div class="b165-st">'+esc(cur.name)+' · '+koDateShort(ds)+' (추가한 수업)</div>'
+    +'<button onclick="b174CloseSheet();b189OpenExtra('+q(id)+','+q(ds)+')">이 날 시간 바꾸기</button>'
+    +'<button onclick="b174CloseSheet();b189DelExtra('+q(id)+','+q(ds)+')">이 추가 수업 삭제</button>'
+    +'<button onclick="b174CloseSheet();b169OpenSchool('+q(id)+')">시간표 수정</button><button onclick="b174CloseSheet()">닫기</button></div>';
+  document.body.appendChild(ov);
+};
+/* 시간표 수정 화면의 '이 날만 바뀐 일정' 아래에 '이 날만 추가한 수업' 목록 */
+var _b189EH=b174ExcHtml;
+b174ExcHtml=function(s){
+  var h=_b189EH(s), ex=(s&&s.extras)||{}, ks=Object.keys(ex).sort(); if (!ks.length) return h;
+  var rows=ks.map(function(k){
+    return '<div class="b172-ir" style="padding:4px 12px"><b style="flex:1;font-size:14px;font-weight:500">+ '+esc(koDateShort(k))+' '+esc(prettyTime((ex[k].startTime||'')+'~'+(ex[k].endTime||'')))+'</b><button type="button" class="b173-clr" onclick="b189DelExtra(\''+s.id+'\',\''+k+'\',function(){ var r=event.target.closest(\'.b172-ir\'); if (r) r.parentNode.removeChild(r); })">삭제</button></div>';
+  }).join('');
+  return h+'<div class="m-label">이 날만 추가한 수업</div><div class="b170-dt">'+rows+'</div>';
+};
 setTimeout(function(){ try { render(); } catch(e) {} },0);
 </script>
 </body>
