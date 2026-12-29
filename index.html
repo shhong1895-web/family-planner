@@ -14,9 +14,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- Build 186 -->
-<title>Build 186 · 우리가족 플래너</title>
-<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='186';</script>
+<!-- Build 187 -->
+<title>Build 187 · 우리가족 플래너</title>
+<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='187';</script>
 
 <!-- Firebase SDK (compat version - no module needed) -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -9552,6 +9552,67 @@ function removeWorkbookFromList(name){
   }
   b186Save('remove',name,'🗑 삭제됐어요');
 }
+</script>
+<style id="b187-style">
+/* 할 일 완료 원을 루틴 원과 같은 크기로 */
+.b162-ck,button.b162-ck{width:24px;height:24px;font-size:12px}
+button.b162-ck::after{inset:-10px}
+.b162-kind{display:none}
+</style>
+<script id="build187-ui">
+/* Build 187: 할 일 종류 박스 → 이름 앞 이모티콘, 시간대 안에서 할 일 순서를 자유롭게(길게 눌러 끌기), 루틴 줄 앞 이모티콘 */
+var B187_KIND={school:'🏫',academy:'🎒',study:'📖',etc:'✏️'};
+function b187Kind(t){ var k=t.taskType||'etc'; return B187_KIND[k]?k:'etc'; }
+/* 정렬: 직접 순서를 정한 할 일이 먼저(순서대로), 새로 추가한 것은 뒤에(종류 → 기존 순서) */
+function b187Sort(list){
+  var KI={school:0,academy:1,study:2,etc:3};
+  return list.map(function(t,i){ return {t:t,i:i}; }).sort(function(a,b){
+    var x=a.t, y=b.t, ax=x.ord2==null, ay=y.ord2==null;
+    if (ax!==ay) return ax?1:-1;
+    if (!ax) return (x.ord2-y.ord2)||(a.i-b.i);
+    return (KI[b187Kind(x)]-KI[b187Kind(y)])||((x.ord==null?1e9:x.ord)-(y.ord==null?1e9:y.ord))||(a.i-b.i);
+  }).map(function(o){ return o.t; });
+}
+var _b187Row=b162Row;
+b162Row=function(t){
+  var h=_b187Row.apply(this,arguments);
+  return h.replace('<span class="b162-n1">','<span class="b162-n1">'+B187_KIND[b187Kind(t)]+' ');
+};
+function b162TaskCard(list,ds,isP,canEditFn,label,noIndent,flat){
+  var tm=0,dm=0,d=0;
+  list.forEach(function(t){ var dn=taskDoneForDate(t,ds); tm+=t.minutes||0; if (dn) { d++; dm+=t.minutes||0; } });
+  var html='<div class="b162-card"'+(noIndent?' style="margin-left:0"':'')+'>';
+  if (label) html+='<div class="b162-ch"><b>'+label+' 할 일</b><span>'+(tm?dm+' / '+tm+'분':d+' / '+list.length)+'</span></div>';
+  html+='<div class="b162-kg" data-kind="all">';
+  b187Sort(list).forEach(function(t){ html+=b162Row(t,ds,isP,canEditFn(t)); });
+  return html+'</div></div>';
+}
+/* 끌어서 놓았을 때: 시간대 전체 기준의 순서(ord2)를 저장합니다 */
+function b187DEnd(){
+  var d=_b165Drag; if (!d) return; clearTimeout(d.timer); _b165Drag=null; if (!d.active) return;
+  d.row.classList.remove('dragging'); d.row.style.transform='';
+  _b165NoClick=true; setTimeout(function(){ _b165NoClick=false; },350);
+  var ids=[].map.call(d.grp.querySelectorAll('.b162-row'),function(r){ return r.getAttribute('data-tid'); });
+  if (ids.join()===d.ids.join()) return;
+  Promise.all(ids.map(function(id,i){
+    var t=state.tasks.find(function(x){ return String(x.id)===id; });
+    if (!t||t.ord2===i) return null;
+    return fsUpdate('tasks',t.id,{ord2:i}).then(function(){ t.ord2=i; });
+  }).filter(Boolean)).then(function(){ render(); })
+    .catch(function(){ showToast('⚠️ 순서 저장에 실패했어요. 네트워크를 확인해주세요'); render(); });
+}
+['touchend','touchcancel'].forEach(function(ev){ document.removeEventListener(ev,b165DEnd); document.addEventListener(ev,b187DEnd); });
+document.removeEventListener('mouseup',b165DEnd); document.addEventListener('mouseup',b187DEnd);
+/* 루틴 줄 앞에 🔁 */
+function b175Rows(list,ds,isP){
+  var key=b175Key(ds);
+  return '<div class="b175-card">'+list.map(function(r){
+    var d=!!(r.done&&r.done[key]);
+    var ck=isP?'<span class="b175-ck'+(d?' d':'')+'">'+(d?'✓':'')+'</span>':'<button class="b175-ck'+(d?' d':'')+'" aria-label="완료 체크" onclick="b175Toggle(\''+r.id+'\',\''+ds+'\')">'+(d?'✓':'')+'</button>';
+    return '<div class="b175-row'+(d?' done':'')+'"'+(isP?' onclick="b184OpenRoutine(\''+r.id+'\')"':'')+'>'+ck+'<span class="b175-nm">🔁 '+esc(r.name)+'</span></div>';
+  }).join('')+'</div>';
+}
+setTimeout(function(){ try { render(); } catch(e) {} },0);
 </script>
 </body>
 </html>
