@@ -14,9 +14,9 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<!-- Build 189 -->
-<title>Build 189 · 우리가족 플래너</title>
-<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='189';</script>
+<!-- Build 190 -->
+<title>Build 190 · 우리가족 플래너</title>
+<script>/* 빌드 번호는 여기 한 곳에서만 바꿉니다. sw.js의 CACHE 이름도 같은 번호로 함께 바꿔야 합니다. */var APP_BUILD='190';</script>
 
 <!-- Firebase SDK (compat version - no module needed) -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -9966,6 +9966,52 @@ b174ExcHtml=function(s){
     return '<div class="b172-ir" style="padding:4px 12px"><b style="flex:1;font-size:14px;font-weight:500">+ '+esc(koDateShort(k))+' '+esc(prettyTime((ex[k].startTime||'')+'~'+(ex[k].endTime||'')))+'</b><button type="button" class="b173-clr" onclick="b189DelExtra(\''+s.id+'\',\''+k+'\',function(){ var r=event.target.closest(\'.b172-ir\'); if (r) r.parentNode.removeChild(r); })">삭제</button></div>';
   }).join('');
   return h+'<div class="m-label">이 날만 추가한 수업</div><div class="b170-dt">'+rows+'</div>';
+};
+setTimeout(function(){ try { render(); } catch(e) {} },0);
+</script>
+<script id="build190-ui">
+/* Build 190: ① 적용 기간 밖의 날짜로 옮긴 수업이 안 보이던 문제 수정 ② '이 날만' 목록은 지난 1개월분만 보이게(기록은 그대로 보관) */
+var _b190SFD=schoolForDate;
+schoolForDate=function(ds){
+  var out=_b190SFD(ds), vac=b174Vac(ds);
+  state.schoolSchedule.forEach(function(s){
+    if (!isForActiveChild(s)) return;
+    /* 원래 함수는 시간표 적용 기간(시작일~종료일) 밖의 날짜면 통째로 건너뛰어서,
+       시작 전 날짜로 옮긴 수업이 나타나지 않았어요. 옮겨 온 수업은 기간과 상관없이 보여줍니다. */
+    var outside=(s.repeatStart&&ds<s.repeatStart)||(s.repeatEnd&&ds>s.repeatEnd);
+    if (!outside||(vac&&s.cat==='학교')) return;
+    var exc=s.exceptions||{};
+    Object.keys(exc).forEach(function(o){
+      var e=exc[o];
+      if (e&&e.type==='reschedule'&&e.newDate===ds) out.push(Object.assign({},s,{_origDate:o,_movedIn:true,startTime:e.startTime||s.startTime,endTime:e.endTime||s.endTime}));
+    });
+  });
+  return out;
+};
+/* 시간표 수정 화면의 '이 날만' 목록: 지금 기준 1개월 전부터 보여주고, 더 오래된 기록은 목록에서만 숨깁니다(데이터와 그 날짜 화면에는 그대로 남음) */
+function b190Cut(){ var d=new Date(TODAY); d.setMonth(d.getMonth()-1); return fmt(d); }
+b174ExcHtml=function(s){
+  var cut=b190Cut(), exc=(s&&s.exceptions)||{}, ex=(s&&s.extras)||{}, hid=0, h='';
+  var ks=Object.keys(exc).sort().filter(function(k){
+    var e=exc[k]||{}, last=(e.type==='reschedule'&&e.newDate&&e.newDate>k)?e.newDate:k;
+    if (last>=cut) return true; hid++; return false;
+  });
+  if (ks.length) {
+    var rows=ks.map(function(k){
+      var e=exc[k], d=parseDate(k), txt=(d.getMonth()+1)+'/'+d.getDate()+' ('+B170_DN[d.getDay()]+') '+(e.type==='cancel'?'휴원':'→ '+koDateShort(e.newDate)+' '+(e.startTime||'')+'~'+(e.endTime||''));
+      return '<div class="b172-ir" style="padding:4px 12px"><b style="flex:1;font-size:14px;font-weight:500">'+esc(txt)+'</b><button type="button" class="b173-clr" onclick="b174DelExc(\''+s.id+'\',\''+k+'\',this)">되돌리기</button></div>';
+    }).join('');
+    h+='<div class="m-label">이 날만 바뀐 일정 <span class="s">(휴원 · 시간 변경)</span></div><div class="b170-dt" id="b174Exc">'+rows+'</div>';
+  }
+  var xs=Object.keys(ex).sort().filter(function(k){ if (k>=cut) return true; hid++; return false; });
+  if (xs.length) {
+    var xr=xs.map(function(k){
+      return '<div class="b172-ir" style="padding:4px 12px"><b style="flex:1;font-size:14px;font-weight:500">+ '+esc(koDateShort(k))+' '+esc(prettyTime((ex[k].startTime||'')+'~'+(ex[k].endTime||'')))+'</b><button type="button" class="b173-clr" onclick="b189DelExtra(\''+s.id+'\',\''+k+'\',function(){ var r=event.target.closest(\'.b172-ir\'); if (r) r.parentNode.removeChild(r); })">삭제</button></div>';
+    }).join('');
+    h+='<div class="m-label">이 날만 추가한 수업</div><div class="b170-dt">'+xr+'</div>';
+  }
+  if (hid) h+='<div class="s" style="margin:6px 2px 10px;line-height:1.5">※ 1개월보다 오래된 기록 '+hid+'건은 목록에서 숨겼어요. 그 날짜 화면에는 그대로 남아 있어요.</div>';
+  return h;
 };
 setTimeout(function(){ try { render(); } catch(e) {} },0);
 </script>
